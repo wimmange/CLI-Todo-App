@@ -1,0 +1,39 @@
+name: Guard
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 20
+
+      - name: Build agent-diff-guard
+        run: |
+          git clone --depth 1 https://github.com/wimmange/agent-diff-guard.git "$RUNNER_TEMP/agent-diff-guard"
+          cd "$RUNNER_TEMP/agent-diff-guard"
+          npm ci
+          npm run build
+
+      - name: Guard the diff
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            base="origin/${{ github.base_ref }}"
+          else
+            base="${{ github.event.before }}"
+          fi
+          node "$RUNNER_TEMP/agent-diff-guard/dist/index.js" check --base "$base" --config guard.config.json --summary --annotations
