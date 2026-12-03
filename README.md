@@ -142,4 +142,4 @@ Python 3.9 or newer (uses `from __future__ import annotations` for the
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT — Copyright © 2026 [Wim Mangé](https://github.com/wimmange). See [LICENSE](LICENSE).
